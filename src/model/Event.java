@@ -1,0 +1,55 @@
+package model;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+public class Event {
+    private  double event_id;
+    private String event_title;
+    private String event_date;
+    private  double event_capacity;
+    private static double availableseats;
+    private final List<Registration> registrations = new ArrayList<>();
+    private final Deque<Participant> waitlist = new ArrayDeque<>();
+
+    public Event(double event_id,String event_title,String event_date,double event_capacity){
+        this.event_id=event_id;
+        this.event_title=event_title;
+        this.event_date=event_date;
+        this.event_capacity=event_capacity;
+        availableseats=event_capacity;
+    }
+
+    public double getEvent_id() {
+        return event_id;
+    }
+
+    public String getEvent_title() {
+        return event_title;
+    }
+
+    public String getEvent_date() {
+        return event_date;
+    }
+
+    public double getAvailableseats() {
+        return availableseats;
+    }
+
+    public void addRegistration(Registration r){
+        if(getAvailableseats()==0){
+            throw new IllegalStateException();
+        }
+        registrations.add(r);
+        availableseats--;
+    }
+
+    public void removeRegistration(Registration r) {
+        if (!registrations.remove(r)) {
+            throw new IllegalStateException("No such registration");
+        }
+        availableseats++;
+    }
+}
