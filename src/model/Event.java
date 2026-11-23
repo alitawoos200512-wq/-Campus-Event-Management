@@ -1,5 +1,8 @@
 package model;
 
+import exception.EventFullException;
+import exception.RegistrationNotFoundException;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -38,17 +41,17 @@ public class Event {
         return availableseats;
     }
 
-    public void addRegistration(Registration r){
+    public void addRegistration(Registration r) throws EventFullException {
         if(getAvailableseats()==0){
-            throw new IllegalStateException();
+            throw new EventFullException("Event " + event_title + " is full");
         }
         registrations.add(r);
         availableseats--;
     }
 
-    public void removeRegistration(Registration r) {
+    public void removeRegistration(Registration r) throws RegistrationNotFoundException {
         if (!registrations.remove(r)) {
-            throw new IllegalStateException("No such registration");
+            throw new RegistrationNotFoundException("No such registration in " + event_title);
         }
         availableseats++;
     }
