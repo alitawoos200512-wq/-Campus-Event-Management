@@ -1,20 +1,19 @@
 package model;
 
+import java.time.LocalDateTime;
+
 public class Registration {
-    private Event event;
-    private Registration register;
-    private String registration_date;
+    private final Participant participant;
+    private final Event event;
+    private final LocalDateTime time;
 
-
-    public Event getEvent() {
-        return event;
+    public Registration(Participant participant, Event event) {
+        this.participant = participant;
+        this.event = event;
+        this.time = LocalDateTime.now();
     }
 
-    public Registration getRegister() {
-        return register;
-    }
-
-    public String getRegistration_date() {
-        return registration_date;
-    }
+    public Participant getParticipant() { return participant; }
+    public Event getEvent() { return event; }
+    public LocalDateTime getTime() { return time; }
 }

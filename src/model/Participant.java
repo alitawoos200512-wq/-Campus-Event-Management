@@ -1,9 +1,13 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Participant {
     private double participant_id;
     private String participant_name;
     private ParticipantType type;
+    private final List<Registration> registrations = new ArrayList<>();
 
     public Participant(double participant_id,String participant_name,ParticipantType type){
         this.participant_id=participant_id;
@@ -22,4 +26,7 @@ public class Participant {
     public ParticipantType getType() {
         return this.type;
     }
+    public List<Registration> getRegistrations() { return registrations; }
+    public void addRegistration(Registration r) { registrations.add(r); }
+    public void removeRegistration(Registration r) { registrations.remove(r); }
 }

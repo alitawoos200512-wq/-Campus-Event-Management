@@ -41,6 +41,10 @@ public class Event {
         return availableseats;
     }
 
+    public double getEvent_capacity() {
+        return event_capacity;
+    }
+
     public void addRegistration(Registration r) throws EventFullException {
         if(getAvailableseats()==0){
             throw new EventFullException("Event " + event_title + " is full");
@@ -55,4 +59,11 @@ public class Event {
         }
         availableseats++;
     }
+    public boolean hasRegistration(Participant p) {
+        return registrations.stream().anyMatch(r ->r.getParticipant().equals(p));
+    }
+
+    public Deque<Participant> getWaitlist() { return waitlist; }
+    public List<Registration> getRegistrations() { return registrations; }
+
 }
