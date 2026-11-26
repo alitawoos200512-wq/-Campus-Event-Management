@@ -2,13 +2,13 @@ package model;
 
 import exception.EventFullException;
 import exception.RegistrationNotFoundException;
-
+import observer.*;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-public class Event {
+public class Event implements Subject {
     private  double event_id;
     private String event_title;
     private String event_date;
@@ -16,6 +16,7 @@ public class Event {
     private static double availableseats;
     private final List<Registration> registrations = new ArrayList<>();
     private final Deque<Participant> waitlist = new ArrayDeque<>();
+    private final List<EventObserver> observers = new ArrayList<>();
 
     public Event(double event_id,String event_title,String event_date,double event_capacity){
         this.event_id=event_id;
@@ -66,4 +67,18 @@ public class Event {
     public Deque<Participant> getWaitlist() { return waitlist; }
     public List<Registration> getRegistrations() { return registrations; }
 
+    @Override
+    public void addObserver(EventObserver o) {
+        observers.add(o);
+    }
+    @Override
+    public void removeObserver(EventObserver o) {
+        observers.remove(o);
+    }
+    @Override
+    public void notifyObservers(RegistrationEventType type, Participant participant){
+        for(EventObserver o :new ArrayList<>(observers)){
+            o.update(type,this,participant);
+        }
+    }
 }
