@@ -14,15 +14,15 @@ public class Event implements Subject {
     private  String event_id;
     private String event_title;
     private String event_date;
-    private  double event_capacity;
-    private static double availableseats;
+    private  int event_capacity;
+    private static int availableseats;
     private boolean waitlistEnabled;
     private EventState state = new OpenState();
     private final List<Registration> registrations = new ArrayList<>();
     private final Deque<Participant> waitlist = new ArrayDeque<>();
     private final List<EventObserver> observers = new ArrayList<>();
 
-    public Event(String event_id,String event_title,String event_date,double event_capacity,boolean waitlistEnabled){
+    public Event(String event_id,String event_title,String event_date,int event_capacity,boolean waitlistEnabled){
         if (event_capacity <= 0) throw new IllegalArgumentException("Capacity must be positive");
         this.event_id=event_id;
         this.event_title=event_title;
@@ -44,11 +44,11 @@ public class Event implements Subject {
         return event_date;
     }
 
-    public double getAvailableseats() {
+    public int getAvailableseats() {
         return availableseats;
     }
 
-    public double getEvent_capacity() {
+    public int getEvent_capacity() {
         return event_capacity;
     }
 
