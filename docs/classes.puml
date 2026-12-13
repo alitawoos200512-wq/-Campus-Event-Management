@@ -1,0 +1,388 @@
+@startuml
+' ============================================================
+'  Campus Event Management - UML class diagram (CSE336s, Scenario B)
+'  Patterns: MVC, Strategy, Observer, State, Command, Facade
+' ============================================================
+
+' Built-in layout engine (no Graphviz needed). Delete this line if Graphviz is installed.
+!pragma layout smetana
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam ArrowColor #444444
+skinparam ClassBorderColor #555555
+skinparam PackageBorderColor #888888
+skinparam NoteBackgroundColor #FFFFE0
+skinparam NoteBorderColor #999999
+
+title Campus Event Management - Class Diagram (MVC, Strategy, Observer, State, Command, Facade)
+
+' ============================================================
+'  MVC - VIEW
+' ============================================================
+package "View (MVC)" #F2F2F2 {
+  class ConsoleView <<View>> #E8E8E8 {
+    +showHeader(text : String)
+    +showMessage(message : String)
+    +showError(message : String)
+    +showNotification(message : String)
+    +showEvents(events : List<Event>)
+    +showRegistrations(name : String, regs : List<Registration>)
+    +showList(title : String, lines : List<String>)
+  }
+}
+
+' ============================================================
+'  MVC - CONTROLLER
+' ============================================================
+package "Controller (MVC)" #F2F2F2 {
+  class EventController <<Controller>> #E8E8E8 {
+    -facade : EventRegistrationFacade
+    -view : ConsoleView
+    +register(participantId : String, eventId : String)
+    +cancel(participantId : String, eventId : String)
+    +closeEvent(eventId : String)
+    +reopenEvent(eventId : String)
+    +showEvents()
+    +showRegistrations(participantId : String)
+    +showWaitlist(eventId : String)
+    +showCommandHistory()
+    +showAuditLog()
+  }
+}
+
+' ============================================================
+'  FACADE
+' ============================================================
+package "Facade pattern" #FDE3E3 {
+  class EventRegistrationFacade <<Facade / Command client>> #F8B4B4 {
+    -events : Map<String, Event>
+    -participants : Map<String, Participant>
+    -observers : List<EventObserver>
+    -history : CommandHistory
+    -auditLogger : AuditLogger
+    +EventRegistrationFacade(notificationOutput : Consumer<String>)
+    +addEvent(e : Event)
+    +addParticipant(p : Participant)
+    +register(participantId : String, eventId : String)
+    +cancel(participantId : String, eventId : String)
+    +closeEvent(eventId : String)
+    +reopenEvent(eventId : String)
+    +listEvents() : List<Event>
+    +listRegistrations(participantId : String) : List<Registration>
+    +waitlistNames(eventId : String) : List<String>
+    +getCommandHistory() : List<String>
+    +getAuditLog() : List<String>
+  }
+}
+
+' ============================================================
+'  MVC - MODEL (core domain)
+' ============================================================
+package "Model (MVC)" #F2F2F2 {
+  class Event <<Model / State context / Observer subject / Command receiver>> #FFFFFF {
+    -event_id : String
+    -event_title : String
+    -event_date : String
+    -event_capacity : int
+    -availableseats : int
+    -waitlistEnabled : boolean
+    -state : EventState
+    -registrations : List<Registration>
+    -waitlist : Deque<Participant>
+    -observers : List<EventObserver>
+    +register(p : Participant, policy : RegistrationPolicy)
+    +cancel(p : Participant)
+    +close()
+    +reopen()
+    +setState(s : EventState)
+    +addRegistration(r : Registration)
+    +removeRegistration(r : Registration)
+    +findRegistration(p : Participant) : Optional<Registration>
+    +hasRegistration(p : Participant) : boolean
+    +isWaitlisted(p : Participant) : boolean
+    +isWaitlistEnabled() : boolean
+    +getWaitlist() : Deque<Participant>
+    +getStateName() : String
+  }
+
+  class Participant <<Model>> #FFFFFF {
+    -participant_id : String
+    -participant_name : String
+    -type : ParticipantType
+    -registrations : List<Registration>
+    +addRegistration(r : Registration)
+    +removeRegistration(r : Registration)
+    +getRegistrations() : List<Registration>
+    +equals(o : Object) : boolean
+  }
+
+  class Registration <<Model>> #FFFFFF {
+    -participant : Participant
+    -event : Event
+    -time : LocalDateTime
+    +getParticipant() : Participant
+    +getEvent() : Event
+    +getTime() : LocalDateTime
+  }
+
+  enum ParticipantType <<Model>> {
+    STUDENT
+    STAFF
+  }
+}
+
+' ============================================================
+'  STRATEGY
+' ============================================================
+package "Strategy pattern" #E3EEFA {
+  interface RegistrationPolicy <<Strategy>> #BBD7F5 {
+    +checkEligibility(p : Participant, e : Event)
+    +addToWaitlist(waitlist : Deque<Participant>, p : Participant)
+    +getName() : String
+  }
+
+  class StudentPolicy <<Concrete Strategy>> #BBD7F5 {
+    +MAX_ACTIVE_REGISTRATIONS : int = 3
+    +checkEligibility(p : Participant, e : Event)
+    +addToWaitlist(waitlist : Deque<Participant>, p : Participant)
+  }
+
+  class StaffPolicy <<Concrete Strategy>> #BBD7F5 {
+    +checkEligibility(p : Participant, e : Event)
+    +addToWaitlist(waitlist : Deque<Participant>, p : Participant)
+  }
+
+  class PolicyFactory <<Simple Factory (helper)>> #E8F1FB {
+    +{static} forType(type : ParticipantType) : RegistrationPolicy
+  }
+}
+
+' ============================================================
+'  STATE
+' ============================================================
+package "State pattern" #E4F5E4 {
+  interface EventState <<State>> #BDE5BD {
+    +register(e : Event, p : Participant, policy : RegistrationPolicy)
+    +cancel(e : Event, p : Participant)
+    +getName() : String
+  }
+
+  class OpenState <<Concrete State>> #BDE5BD {
+    +register(e : Event, p : Participant, policy : RegistrationPolicy)
+    +cancel(e : Event, p : Participant)
+  }
+
+  class FullState <<Concrete State>> #BDE5BD {
+    +register(e : Event, p : Participant, policy : RegistrationPolicy)
+    +cancel(e : Event, p : Participant)
+    -promoteFromWaitlist(e : Event)
+  }
+
+  class ClosedState <<Concrete State>> #BDE5BD {
+    +register(e : Event, p : Participant, policy : RegistrationPolicy)
+    +cancel(e : Event, p : Participant)
+  }
+}
+
+' ============================================================
+'  OBSERVER
+' ============================================================
+package "Observer pattern" #FDF0DC {
+  interface Subject <<Subject>> #F8D9A0 {
+    +addObserver(o : EventObserver)
+    +removeObserver(o : EventObserver)
+    +notifyObservers(type : RegistrationEventType, p : Participant)
+  }
+
+  interface EventObserver <<Observer>> #F8D9A0 {
+    +update(type : RegistrationEventType, e : Event, p : Participant)
+  }
+
+  class ParticipantNotifier <<Concrete Observer>> #F8D9A0 {
+    -output : Consumer<String>
+    +update(type : RegistrationEventType, e : Event, p : Participant)
+  }
+
+  class AuditLogger <<Concrete Observer>> #F8D9A0 {
+    -entries : List<String>
+    +update(type : RegistrationEventType, e : Event, p : Participant)
+    +getEntries() : List<String>
+  }
+
+  enum RegistrationEventType {
+    REGISTERED
+    WAITLISTED
+    CANCELLED
+    PROMOTED
+  }
+}
+
+' ============================================================
+'  COMMAND
+' ============================================================
+package "Command pattern" #EEE3F7 {
+  interface Command <<Command>> #D4BDEB {
+    +execute()
+    +describe() : String
+  }
+
+  class RegisterCommand <<Concrete Command>> #D4BDEB {
+    -event : Event
+    -participant : Participant
+    -policy : RegistrationPolicy
+    +execute()
+    +describe() : String
+  }
+
+  class CancelCommand <<Concrete Command>> #D4BDEB {
+    -event : Event
+    -participant : Participant
+    +execute()
+    +describe() : String
+  }
+
+  class CommandHistory <<Invoker>> #D4BDEB {
+    -log : List<String>
+    +run(c : Command)
+    +getLog() : List<String>
+  }
+}
+
+' ============================================================
+'  EXCEPTIONS
+' ============================================================
+package "Exceptions" #FAFAFA {
+  class RegistrationException {
+    +RegistrationException(message : String)
+  }
+  class DuplicateRegistrationException
+  class EventFullException
+  class RegistrationNotFoundException
+  class EventClosedException
+  class RegistrationLimitExceededException
+
+  RegistrationException <|-- DuplicateRegistrationException
+  RegistrationException <|-- EventFullException
+  RegistrationException <|-- RegistrationNotFoundException
+  RegistrationException <|-- EventClosedException
+  RegistrationException <|-- RegistrationLimitExceededException
+}
+
+' ============================================================
+'  RELATIONSHIPS
+' ============================================================
+
+' ---- MVC + Facade request flow ----
+EventController --> EventRegistrationFacade : calls
+EventController --> ConsoleView : reports results
+ConsoleView ..> Event : reads
+ConsoleView ..> Registration : reads
+
+' ---- Facade (client of Command, owner of observers) ----
+EventRegistrationFacade "1" --> "0..*" Event : events
+EventRegistrationFacade "1" --> "0..*" Participant : participants
+EventRegistrationFacade --> CommandHistory : history
+EventRegistrationFacade --> AuditLogger : auditLogger
+EventRegistrationFacade "1" o--> "0..*" EventObserver : attaches to each event
+EventRegistrationFacade ..> RegisterCommand : <<creates>>
+EventRegistrationFacade ..> CancelCommand : <<creates>>
+EventRegistrationFacade ..> PolicyFactory : <<uses>>
+
+' ---- Model structure ----
+Event "1" *-- "0..*" Registration : registrations
+Participant "1" o-- "0..*" Registration : registrations
+Registration --> Participant
+Registration --> Event
+Event --> "0..*" Participant : waitlist
+Participant --> ParticipantType : type
+
+' ---- Strategy ----
+RegistrationPolicy <|.. StudentPolicy
+RegistrationPolicy <|.. StaffPolicy
+PolicyFactory ..> RegistrationPolicy : <<creates>>
+PolicyFactory ..> ParticipantType
+Event ..> RegistrationPolicy : parameter
+EventState ..> RegistrationPolicy : uses
+
+' ---- State ----
+EventState <|.. OpenState
+EventState <|.. FullState
+EventState <|.. ClosedState
+Event "1" --> "1" EventState : state
+OpenState ..> Event : changes
+FullState ..> Event : changes
+ClosedState ..> Event
+OpenState ..> FullState : <<transition>>
+FullState ..> OpenState : <<transition>>
+FullState ..> PolicyFactory : promotion check
+
+' ---- Observer ----
+Subject <|.. Event
+Event "1" o-- "0..*" EventObserver : observers
+EventObserver <|.. ParticipantNotifier
+EventObserver <|.. AuditLogger
+EventObserver ..> RegistrationEventType
+EventObserver ..> Event
+OpenState ..> RegistrationEventType : notifies
+FullState ..> RegistrationEventType : notifies
+
+' ---- Command ----
+Command <|.. RegisterCommand
+Command <|.. CancelCommand
+CommandHistory ..> Command : executes
+RegisterCommand --> Event : receiver
+RegisterCommand --> Participant
+RegisterCommand --> RegistrationPolicy
+CancelCommand --> Event : receiver
+CancelCommand --> Participant
+
+' ============================================================
+'  NOTES (pattern roles)
+' ============================================================
+note right of Event
+  Event plays three roles:
+  - State: context (delegates register/cancel)
+  - Observer: subject (notifies observers)
+  - Command: receiver (commands call it)
+end note
+
+note bottom of CommandHistory
+  Invoker: executes each command and
+  records OK / FAILED in the history.
+end note
+
+note bottom of RegistrationException
+  Thrown by the model, policies and states.
+  Caught in EventController, which passes
+  the message to ConsoleView.
+end note
+
+note bottom of PolicyFactory
+  Supporting helper only.
+  Not counted among the six patterns.
+end note
+
+' ============================================================
+'  LEGEND
+' ============================================================
+legend left
+  |= Pattern |= Color |
+  | MVC (View / Controller / Model) | <#E8E8E8> grey |
+  | Strategy | <#BBD7F5> blue |
+  | State | <#BDE5BD> green |
+  | Observer | <#F8D9A0> orange |
+  | Command | <#D4BDEB> purple |
+  | Facade | <#F8B4B4> red |
+  Solid arrow: association / has-a
+  Dashed arrow: dependency / uses
+  Dashed + hollow triangle: implements
+  Solid + hollow triangle: extends
+  Filled diamond: composition, hollow diamond: aggregation
+endlegend
+
+@enduml

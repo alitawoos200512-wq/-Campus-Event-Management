@@ -9,7 +9,7 @@ public class ClosedState implements EventState{
 
     @Override
     public void register(Event event, Participant p, RegistrationPolicy policy) throws RegistrationException {
-        throw new RegistrationException(event.getEvent_title()+"is closed for registration");
+        throw new EventClosedException(event.getEvent_title() + " is closed for registration");
     }
 
     @Override

@@ -76,4 +76,7 @@ public class EventController {
         view.showList("Command history", facade.getCommandHistory());
     }
 
+    public void showAuditLog() {
+        view.showList("Audit log", facade.getAuditLog());
+    }
 }

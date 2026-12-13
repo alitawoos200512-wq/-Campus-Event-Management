@@ -17,9 +17,11 @@ public class EventRegistrationFacade {
     private final Map<String, Participant> participants = new LinkedHashMap<>();
     private final List<EventObserver> observers = new ArrayList<>();
     private final CommandHistory history = new CommandHistory();
+    private final AuditLogger auditLogger = new AuditLogger();
 
     public EventRegistrationFacade(Consumer<String> notificationOutput) {
         observers.add(new ParticipantNotifier(notificationOutput));
+        observers.add(auditLogger);
     }
 
     // ---------- setup ----------
@@ -82,6 +84,9 @@ public class EventRegistrationFacade {
 
     public List<String> getCommandHistory() {
         return history.getLog();
+    }
+    public List<String> getAuditLog() {
+        return auditLogger.getEntries();
     }
 
 

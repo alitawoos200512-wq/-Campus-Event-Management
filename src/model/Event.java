@@ -15,7 +15,7 @@ public class Event implements Subject {
     private String event_title;
     private String event_date;
     private  int event_capacity;
-    private static int availableseats;
+    private  int availableseats;
     private boolean waitlistEnabled;
     private EventState state = new OpenState();
     private final List<Registration> registrations = new ArrayList<>();
@@ -57,6 +57,7 @@ public class Event implements Subject {
             throw new EventFullException("Event " + event_title + " is full");
         }
         registrations.add(r);
+        r.getParticipant().addRegistration(r);
         availableseats--;
     }
 
@@ -64,6 +65,7 @@ public class Event implements Subject {
         if (!registrations.remove(r)) {
             throw new RegistrationNotFoundException("No such registration in " + event_title);
         }
+        r.getParticipant().removeRegistration(r);
         availableseats++;
     }
     public boolean hasRegistration(Participant p) {
