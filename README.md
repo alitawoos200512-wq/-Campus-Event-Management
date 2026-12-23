@@ -9,7 +9,6 @@ Ain Shams University · Faculty of Engineering · Computer Engineering and Softw
 ![University](https://img.shields.io/badge/Ain%20Shams%20University-Faculty%20of%20Engineering-0b3d91)
 ![Course](https://img.shields.io/badge/Course-CSE336s-orange)
 
-**Team ID:** `<TEAM-ID>` · **IDE:** IntelliJ IDEA (NetBeans compatible) · **Interface:** Console
 
 </div>
 
