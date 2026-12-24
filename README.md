@@ -314,8 +314,7 @@ Dependencies point downwards only. The model never calls the facade, the control
 
 ### UML
 
-The full class diagram is in `docs/classes.puml` (PlantUML). Render it with the PlantUML plugin in IntelliJ, or paste it at plantuml.com. The diagram colors each pattern and shows the role of every class.
-
+The full class diagram is in `SDP-Project.png`.
 ---
 
 ## 🗂️ Repository Structure
@@ -396,11 +395,9 @@ Every `[NOTIFY]` line comes from `ParticipantNotifier`, and the audit log at the
 | # | Name | ID | Responsibility |
 | --- | --- | --- | --- |
 | 1 | Amr Ahmed Nagy | 2300162 | Model, exceptions, sample data |
-| 2 | Mohamed Ashraf Mohamed | 2300475 | Strategy and policies, UML, view |
-| 3 | Omar Ahmed Morshed | 2300131 | State and waiting-list logic, controller |
-| 4 | Ali Ahmed Ayman | 2300346 | Observer, Command, demo, Facade |
-
-All members reviewed each other's code and are prepared to explain the whole system.
+| 2 | Mohamed Ashraf Mohamed | 2300475 | Strategy and policies, State |
+| 3 | Omar Ahmed Morshed | 2300131 |Observer, Command |
+| 4 | Ali Ahmed Ayman | 2300346 | Facade, MVC(view,controller), Main Demo, UML|
 
 ---
 
@@ -415,10 +412,8 @@ No authentication, online payments, QR-code scanning, ticket printing, external 
 | Deliverable | Link |
 | --- | --- |
 | 💻 GitHub Repository | https://github.com/alitawoos200512-wq/-Campus-Event-Management |
-| 📐 UML Class Diagram | [docs/classes.puml](docs/classes.puml) |
+| 📐 UML Class Diagram | SDP-Project.png |
 
 ---
 
-## 📄 License
 
-No license file is included in this repository.
